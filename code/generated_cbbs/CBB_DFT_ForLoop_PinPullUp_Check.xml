@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testUnit name="CBB_DFT_ForLoop_PinPullUp_Check" cbbType="AutoMined_AST_V2.1">
+  <inputArgs>
+    <inputArg name="PullUpMinVolt_V" defaultValue="4.70" observedSamples="4.70|4.75|4.80" required="true" />
+    <inputArg name="TotalPinCount" defaultValue="16" observedSamples="16|24|8" required="true" />
+  </inputArgs>
+  <OutputArgs />
+  <for var="pin_idx" from="1" to="${TotalPinCount}" name="多路I/O控制器16路信号端子DFT巡检">
+    <testStep testStepID="CBB_01" testStepName="继电器切入上拉电阻" testStepEnName="RelayPullUp" cmdClassName="CmdRelayPullSwitch" cabinetshare="false" syncwaittimeout="1000" validate="true" primary="true" riskyitem="false">
+      <stepParams>
+        <param name="PinCh" value="${pin_idx}" />
+        <param name="PullMode" value="PULL_UP" />
+      </stepParams>
+      <stepOutputs />
+    </testStep>
+    <testStep testStepID="CBB_02" testStepName="UDS回读当前端子ADC电平" testStepEnName="ReadPinAdc" cmdClassName="CmdUDSReadPinVolt" cabinetshare="false" syncwaittimeout="1000" validate="true" primary="true" riskyitem="false">
+      <stepParams>
+        <param name="PinCh" value="${pin_idx}" />
+      </stepParams>
+      <stepOutputs>
+        <output name="PinVoltV" bindVar="Out_N1_2_PinVoltV" />
+      </stepOutputs>
+    </testStep>
+    <if condition="${Out_N1_2_PinVoltV} &lt; ${PullUpMinVolt_V}">
+      <testStep testStepID="CBB_03" testStepName="标记引脚开路或对地短路故障" testStepEnName="MarkPinFault" cmdClassName="CmdSetFailCode" cabinetshare="false" syncwaittimeout="500" validate="true" primary="true" riskyitem="false">
+        <stepParams>
+          <param name="FailTag" value="PIN_OPEN_OR_GND" />
+          <param name="ChIndex" value="${pin_idx}" />
+        </stepParams>
+        <stepOutputs />
+      </testStep>
+    </if>
+  </for>
+</testUnit>

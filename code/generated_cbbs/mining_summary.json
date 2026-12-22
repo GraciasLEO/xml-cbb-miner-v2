@@ -1,0 +1,66 @@
+{
+  "version": "2.1-ControlFlow-AST",
+  "raw_xml_chars": 22261,
+  "ast_dna_chars": 2649,
+  "compression_pct": 88.1,
+  "mining_elapsed_ms": 3.04,
+  "clusters": [
+    {
+      "cbb_name": "CBB_HV_Precharge_With_CondMainRelay",
+      "support_files": [
+        "DC_PSU_750V_Complex.xml",
+        "ESS_PCS_100KW_Complex.xml",
+        "EV_OBC_400V_Complex.xml",
+        "EV_OBC_800V_Complex.xml"
+      ],
+      "leaf_steps": 6,
+      "has_control_flow": true,
+      "input_args_count": 5,
+      "output_args_count": 1,
+      "prompt_chars": 880,
+      "xml_valid": true
+    },
+    {
+      "cbb_name": "CBB_HV_SafeOff_RetryDischarge60V",
+      "support_files": [
+        "DC_PSU_750V_Complex.xml",
+        "ESS_PCS_100KW_Complex.xml",
+        "EV_OBC_400V_Complex.xml",
+        "EV_OBC_800V_Complex.xml"
+      ],
+      "leaf_steps": 3,
+      "has_control_flow": true,
+      "input_args_count": 3,
+      "output_args_count": 0,
+      "prompt_chars": 556,
+      "xml_valid": true
+    },
+    {
+      "cbb_name": "CBB_DFT_ForLoop_PinPullUp_Check",
+      "support_files": [
+        "DC_PSU_750V_Complex.xml",
+        "EV_OBC_400V_Complex.xml",
+        "EV_OBC_800V_Complex.xml"
+      ],
+      "leaf_steps": 3,
+      "has_control_flow": true,
+      "input_args_count": 2,
+      "output_args_count": 0,
+      "prompt_chars": 474,
+      "xml_valid": true
+    },
+    {
+      "cbb_name": "CBB_UDS_Retry_SessionAndSwVerify",
+      "support_files": [
+        "EV_OBC_400V_Complex.xml",
+        "EV_OBC_800V_Complex.xml"
+      ],
+      "leaf_steps": 2,
+      "has_control_flow": true,
+      "input_args_count": 3,
+      "output_args_count": 0,
+      "prompt_chars": 411,
+      "xml_valid": true
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 562" width="980" height="562" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif">
+  <defs>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 2 L 5 8 L 9 2 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 2 L 5 8 L 9 2 z" fill="#0D9488"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="980" height="562" fill="#FAFBFC" rx="8"/>
+  <rect x="12" y="12" width="956" height="538" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2" rx="6"/>
+
+  <rect x="20" y="20" width="940" height="44" fill="#1E293B" rx="5"/>
+  <text x="36" y="48" fill="#FFFFFF" font-size="15.5" font-weight="bold">XML 脚本 CBB 智能挖掘与生成 2.1（控制流 AST 增强版）四阶段架构图</text>
+  <text x="944" y="47" fill="#CBD5E1" font-size="12" text-anchor="end">原生支持 Sequence / for / retry / if-else 与噪音步跳过</text>
+
+  <rect x="20" y="74" width="940" height="50" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1" rx="5"/>
+  <text x="36" y="95" fill="#B91C1C" font-size="12.5" font-weight="bold">1.0 纯提示词路线痛点：</text>
+  <text x="180" y="95" fill="#7F1D1D" font-size="12">整份复杂嵌套 XML（含大量 ID / 命名 / 超时噪音及 for/retry/if 层级）直接输入本地轻量模型</text>
+  <text x="36" y="114" fill="#991B1B" font-size="11.5">→ 必然导致：Token 爆炸极慢 + 套壳/插日志就漏识别 + 切碎控制流与变量作用域 + 手写 XML 易漏 riskyitem / OutputArgs</text>
+
+  <rect x="20" y="138" width="940" height="78" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2" rx="5"/>
+  <rect x="20" y="138" width="188" height="78" fill="#DBEAFE" stroke="#93C5FD" stroke-width="1.2" rx="5"/>
+  <text x="114" y="168" fill="#1D4ED8" font-size="13" font-weight="bold" text-anchor="middle">Stage 1（Python AST）</text>
+  <text x="114" y="191" fill="#1E3A8A" font-size="12" font-weight="bold" text-anchor="middle">控制流脱壳与指纹</text>
+
+  <text x="224" y="162" fill="#0F172A" font-size="12.5" font-weight="bold">递归构建控制流 AST + 透明穿透 &lt;Sequence&gt; + 跳过 CmdLogPrint 噪音步</text>
+  <text x="224" y="183" fill="#334155" font-size="11.5">• 剥离 testStepID/中英文名/超时噪音，自底向上计算 FOR/RETRY/IF-ELSE 完整子树结构指纹</text>
+  <text x="224" y="202" fill="#334155" font-size="11.5">• 本机 4 份 22,261 字符复杂 XML 实测压缩至 2,649 字符（噪音直降 88.1%）</text>
+
+  <line x1="490" y1="216" x2="490" y2="232" stroke="#2563EB" stroke-width="1.8" marker-end="url(#arrowBlue)"/>
+
+  <rect x="20" y="234" width="940" height="78" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.2" rx="5"/>
+  <rect x="20" y="234" width="188" height="78" fill="#DCFCE7" stroke="#86EFAC" stroke-width="1.2" rx="5"/>
+  <text x="114" y="264" fill="#15803D" font-size="13" font-weight="bold" text-anchor="middle">Stage 2（树结构挖掘）</text>
+  <text x="114" y="287" fill="#166534" font-size="12" font-weight="bold" text-anchor="middle">非重叠边界切分</text>
+
+  <text x="224" y="258" fill="#0F172A" font-size="12.5" font-weight="bold">整棵控制子树原子参与挖掘 + riskyitem 风险域防粘连 + 贪心非重叠覆盖</text>
+  <text x="224" y="279" fill="#334155" font-size="11.5">• 绝不切碎任何 for/retry/if-else 容器；跨多类功率产品线全库实测约 3 ms 100% 召回 4 个 CBB</text>
+  <text x="224" y="298" fill="#334155" font-size="11.5">• 按 (覆盖文件数-1)×原子步数 占位去重叠，避免相邻 retry 与 for 粘连产出冗余块</text>
+
+  <line x1="490" y1="312" x2="490" y2="328" stroke="#2563EB" stroke-width="1.8" marker-end="url(#arrowBlue)"/>
+
+  <rect x="20" y="330" width="940" height="94" fill="#FEFCE8" stroke="#FDE047" stroke-width="1.2" rx="5"/>
+  <rect x="20" y="330" width="188" height="94" fill="#FEF9C3" stroke="#FDE047" stroke-width="1.2" rx="5"/>
+  <text x="114" y="366" fill="#A16207" font-size="13" font-weight="bold" text-anchor="middle">Stage 3（人机协同）</text>
+  <text x="114" y="389" fill="#854D0E" font-size="12" font-weight="bold" text-anchor="middle">作用域解算 + 轻审核</text>
+
+  <rect x="220" y="340" width="372" height="74" fill="#FFFFFF" stroke="#EAB308" stroke-width="1" rx="4"/>
+  <text x="232" y="360" fill="#854D0E" font-size="12" font-weight="bold">3A. 递归作用域差分与 Def-Use 数据流（Python）</text>
+  <text x="232" y="379" fill="#334155" font-size="11.5">• 精准保护 for 局部循环变量零误抽，锁死安全常量</text>
+  <text x="232" y="398" fill="#334155" font-size="11.5">• 自动参数化 retry 次数/for 上界/if 阈值及下游出参</text>
+
+  <rect x="604" y="340" width="344" height="74" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1" rx="4"/>
+  <text x="616" y="360" fill="#1D4ED8" font-size="12" font-weight="bold">3B. 本地轻量模型语义审核（极简 Skill）</text>
+  <text x="616" y="379" fill="#334155" font-size="11.5">• 仅喂 411～880 字符短骨架（缩减 96.0%～98.2%）</text>
+  <text x="616" y="398" fill="#334155" font-size="11.5">• 只吐几十字节 JSON（命名/泛化），严禁吐 XML</text>
+
+  <line x1="490" y1="424" x2="490" y2="440" stroke="#0D9488" stroke-width="1.8" marker-end="url(#arrowTeal)"/>
+
+  <rect x="20" y="442" width="940" height="94" fill="#F0FDFA" stroke="#5EEAD4" stroke-width="1.2" rx="5"/>
+  <rect x="20" y="442" width="188" height="94" fill="#CCFBF1" stroke="#5EEAD4" stroke-width="1.2" rx="5"/>
+  <text x="114" y="478" fill="#0F766E" font-size="13" font-weight="bold" text-anchor="middle">Stage 4（确定性组装）</text>
+  <text x="114" y="501" fill="#115E59" font-size="12" font-weight="bold" text-anchor="middle">嵌套 DOM 回填闭环</text>
+
+  <text x="224" y="466" fill="#0F172A" font-size="12.5" font-weight="bold">原始嵌套 XML DOM 递归深拷贝回填（零报错） + 联动静态检查工具提示复用</text>
+  <text x="224" y="488" fill="#334155" font-size="11.5">• 递归替换步骤实参、for/retry 属性与 if 条件变量，完整保留 riskyitem / cabinetshare 与 &lt;OutputArgs&gt; 大小写</text>
+  <text x="224" y="508" fill="#334155" font-size="11.5">• 定标 Top 20–40 高质量 CBB 入库 → 由静态检查工具扫描新脚本 AST 指纹，自动提示一键替换复用</text>
+  <text x="224" y="527" fill="#0F766E" font-size="11.5" font-weight="bold">✓ 结果：带完整 for/retry/if-else 结构的 CBB 零报错导入平台，媲美人工手工封装！</text>
+</svg>

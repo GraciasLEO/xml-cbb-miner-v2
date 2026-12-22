@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testUnit name="CBB_HV_Precharge_With_CondMainRelay" cbbType="AutoMined_AST_V2.1">
+  <inputArgs>
+    <inputArg name="HVIL_Channel" defaultValue="DI_HVIL_01" observedSamples="DI_HVIL_01|DI_HVIL_CAB|DI_HVIL_RACK" required="true" />
+    <inputArg name="PrechargeCurrLimit_A" defaultValue="10" observedSamples="10|5|6|8" required="true" />
+    <inputArg name="TargetBusVolt_V" defaultValue="1200" observedSamples="1200|400|750|800" required="true" />
+    <inputArg name="PrechargeWait_ms" defaultValue="1000" observedSamples="1000|1200|1500|800" required="true" />
+    <inputArg name="BusReadyMinVolt_V" defaultValue="1180" observedSamples="1180|390|740|785" required="true" />
+  </inputArgs>
+  <OutputArgs>
+    <outputArg name="MeasuredBusVolt_V" />
+  </OutputArgs>
+  <testStep testStepID="CBB_01" testStepName="HVIL高压互锁检查" testStepEnName="CheckHVIL" cmdClassName="CmdCheckHVIL" cabinetshare="false" syncwaittimeout="2000" validate="true" primary="true" riskyitem="true">
+    <stepParams>
+      <param name="Channel" value="${HVIL_Channel}" />
+    </stepParams>
+    <stepOutputs>
+      <output name="HvilOk" bindVar="v_hvil" />
+    </stepOutputs>
+  </testStep>
+  <testStep testStepID="CBB_02" testStepName="闭合预充继电器" testStepEnName="PreRelayOn" cmdClassName="CmdRelayMatrixSet" cabinetshare="true" syncwaittimeout="3000" validate="true" primary="true" riskyitem="true">
+    <stepParams>
+      <param name="RelayGroup" value="K_PRE_HV" />
+      <param name="State" value="ON" />
+    </stepParams>
+    <stepOutputs />
+  </testStep>
+  <testStep testStepID="CBB_03" testStepName="设置400V直流预充源" testStepEnName="SetDCPre" cmdClassName="CmdDCSourceOutput" cabinetshare="true" syncwaittimeout="4000" validate="true" primary="true" riskyitem="true">
+    <stepParams>
+      <param name="VoltageV" value="${TargetBusVolt_V}" />
+      <param name="CurrLimitA" value="${PrechargeCurrLimit_A}" />
+      <param name="State" value="ON" />
+    </stepParams>
+    <stepOutputs />
+  </testStep>
+  <testStep testStepID="CBB_04" testStepName="采集母线稳态电压" testStepEnName="ReadBusV" cmdClassName="CmdMeasureDCBus" cabinetshare="false" syncwaittimeout="5000" validate="true" primary="true" riskyitem="true">
+    <stepParams>
+      <param name="WaitMs" value="${PrechargeWait_ms}" />
+    </stepParams>
+    <stepOutputs>
+      <output name="MeasVoltV" bindVar="MeasuredBusVolt_V" />
+    </stepOutputs>
+  </testStep>
+  <if condition="${MeasuredBusVolt_V} &gt;= ${BusReadyMinVolt_V}">
+    <testStep testStepID="CBB_05" testStepName="切入主接触器并断预充" testStepEnName="MainRelayOn" cmdClassName="CmdRelayMatrixSet" cabinetshare="true" syncwaittimeout="3000" validate="true" primary="true" riskyitem="true">
+      <stepParams>
+        <param name="RelayGroup" value="K_MAIN_HV" />
+        <param name="State" value="ON" />
+        <param name="RefVolt" value="${MeasuredBusVolt_V}" />
+      </stepParams>
+      <stepOutputs />
+    </testStep>
+    <else>
+      <testStep testStepID="CBB_06" testStepName="预充欠压中止并报故障" testStepEnName="AbortPrecharge" cmdClassName="CmdAbortSafety" cabinetshare="true" syncwaittimeout="1000" validate="true" primary="true" riskyitem="true">
+        <stepParams>
+          <param name="ErrCode" value="PRECHARGE_UNDER_VOLT" />
+        </stepParams>
+        <stepOutputs />
+      </testStep>
+    </else>
+  </if>
+</testUnit>

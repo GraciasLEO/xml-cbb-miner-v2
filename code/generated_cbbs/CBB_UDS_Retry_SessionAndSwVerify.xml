@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testUnit name="CBB_UDS_Retry_SessionAndSwVerify" cbbType="AutoMined_AST_V2.1">
+  <inputArgs>
+    <inputArg name="ExpectedSwPrefix" defaultValue="OBC_400V_V2" observedSamples="OBC_400V_V2|OBC_800V_V3" required="true" />
+    <inputArg name="UdsRetryDelay_ms" defaultValue="500" observedSamples="500|800" required="true" />
+    <inputArg name="UdsRetryMax" defaultValue="3" observedSamples="3|5" required="true" />
+  </inputArgs>
+  <OutputArgs />
+  <retry maxCount="${UdsRetryMax}" delayMs="${UdsRetryDelay_ms}" name="UDS版本握手重试">
+    <testStep testStepID="CBB_01" testStepName="发送UDS扩展会话" testStepEnName="UDSSession" cmdClassName="CmdUDSDiagSession" cabinetshare="false" syncwaittimeout="2000" validate="true" primary="true" riskyitem="false">
+      <stepParams>
+        <param name="SessionHex" value="0x03" />
+      </stepParams>
+      <stepOutputs />
+    </testStep>
+    <testStep testStepID="CBB_02" testStepName="读取OBC固件DID与CRC" testStepEnName="UDSReadSw" cmdClassName="CmdUDSReadDID" cabinetshare="false" syncwaittimeout="2000" validate="true" primary="true" riskyitem="false">
+      <stepParams>
+        <param name="DID" value="0xF189" />
+        <param name="ExpectPrefix" value="${ExpectedSwPrefix}" />
+      </stepParams>
+      <stepOutputs>
+        <output name="SwVer" bindVar="v_obc_sw" />
+      </stepOutputs>
+    </testStep>
+  </retry>
+</testUnit>

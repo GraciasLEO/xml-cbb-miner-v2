@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testUnit name="CBB_HV_SafeOff_RetryDischarge60V" cbbType="AutoMined_AST_V2.1">
+  <inputArgs>
+    <inputArg name="PowerRampDown_ms" defaultValue="1000" observedSamples="1000|300|400|500" required="true" />
+    <inputArg name="DischargePollDelay_ms" defaultValue="300" observedSamples="300|400|500|600" required="true" />
+    <inputArg name="DischargeRetryMax" defaultValue="10" observedSamples="10|5|6|8" required="true" />
+  </inputArgs>
+  <OutputArgs />
+  <testStep testStepID="CBB_01" testStepName="功率斜率卸载断源" testStepEnName="SafeOff" cmdClassName="CmdPowerSafeOff" cabinetshare="true" syncwaittimeout="3000" validate="true" primary="true" riskyitem="true">
+    <stepParams>
+      <param name="RampDownMs" value="${PowerRampDown_ms}" />
+    </stepParams>
+    <stepOutputs />
+  </testStep>
+  <testStep testStepID="CBB_02" testStepName="闭合主动泄放回路" testStepEnName="CloseDischarge" cmdClassName="CmdRelayMatrixSet" cabinetshare="true" syncwaittimeout="3000" validate="true" primary="true" riskyitem="true">
+    <stepParams>
+      <param name="RelayGroup" value="K_DISCHARGE" />
+      <param name="State" value="ON" />
+    </stepParams>
+    <stepOutputs />
+  </testStep>
+  <retry maxCount="${DischargeRetryMax}" delayMs="${DischargePollDelay_ms}" name="轮询确认残压低于60V">
+    <testStep testStepID="CBB_03" testStepName="回读直流母线残压" testStepEnName="ReadResidual" cmdClassName="CmdMeasureDCBus" cabinetshare="false" syncwaittimeout="2000" validate="true" primary="true" riskyitem="true">
+      <stepParams>
+        <param name="MaxVoltV" value="60" />
+      </stepParams>
+      <stepOutputs>
+        <output name="ResidualV" bindVar="v_res_v" />
+      </stepOutputs>
+    </testStep>
+  </retry>
+</testUnit>
