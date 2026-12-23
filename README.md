@@ -3,6 +3,7 @@
 面向复杂嵌套控制流 XML 自动化测试脚本的 **公共基础模块（CBB, Common Building Block）** 智能挖掘、分支泛化审核与 MCP 自动化交付参考架构及纯 Python 3.12 标准库范例。
 
 - 一键下载最新完整离线包：[xml-cbb-miner-v2.2-bundle.zip](xml-cbb-miner-v2.2-bundle.zip)
+- **完整工程技术陈述（路线演进、瓶颈剖析与演进方法论）**：[docs/cbb-methodology-and-roadmap.md](docs/cbb-methodology-and-roadmap.md)
 - **可直接投喂内部开发模型的升级提示词**：[prompts/internal_llm_upgrade_prompt.md](prompts/internal_llm_upgrade_prompt.md)
 - **V2.2 模糊聚类 + 3 条红线 + 交互式 HTML 完整范例**：[code/xml_cbb_miner_v22_fuzzy_html.py](code/xml_cbb_miner_v22_fuzzy_html.py)
   - 生成的 Step 3 离线交互审核页（支持绿/黄 Diff 流程、勾选备注与一键导出 JSON）：[code/outputs/step3_cbb_review.html](code/outputs/step3_cbb_review.html)
