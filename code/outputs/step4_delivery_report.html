@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Step 4 CBB 自动化交付说明书（MCP 生成 + 静态质检闭环）</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; background: #F8FAFC; color: #0F172A; }
+  .hero { background: linear-gradient(135deg, #064E3B, #0F766E); color: #FFF; padding: 24px 36px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+  .hero h1 { margin: 0 0 6px 0; font-size: 22px; }
+  .hero p { margin: 0; color: #CCFBF1; font-size: 13.5px; }
+  .hero-badge { background: #10B981; color: #FFF; padding: 10px 18px; border-radius: 10px; font-weight: 700; font-size: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+  .wrap { max-width: 1220px; margin: 24px auto; padding: 0 24px 48px 24px; display: flex; flex-direction: column; gap: 22px; }
+  .deliv-card { background: #FFF; border: 1px solid #CBD5E1; border-radius: 12px; padding: 20px 24px; box-shadow: 0 2px 6px rgba(15,23,42,0.04); }
+  .deliv-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; border-bottom: 1px solid #E2E8F0; padding-bottom: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  .deliv-head h2 { margin: 4px 0; font-size: 18px; }
+  .unit-id { display: inline-block; background: #0F172A; color: #FFF; font-size: 11.5px; padding: 2px 8px; border-radius: 4px; font-weight: 700; }
+  .sub-line { font-size: 12.5px; color: #475569; }
+  .pass-seal { background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; padding: 6px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .flow-bar { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 12px; margin-bottom: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12.5px; color: #64748B; }
+  .pill { padding: 4px 10px; border-radius: 6px; font-weight: 600; font-size: 12px; }
+  .pill-g { background: #ECFDF5; color: #065F46; border: 1px solid #6EE7B7; }
+  .pill-y { background: #FEFCE8; color: #854D0E; border: 1px dashed #FACC15; }
+  .grid-2 { display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; }
+  @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+  h3 { margin: 0 0 8px 0; font-size: 14px; color: #1E293B; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 14px; }
+  th, td { border: 1px solid #E2E8F0; padding: 6px 8px; text-align: left; }
+  th { background: #F1F5F9; }
+  .check-list { list-style: none; padding: 10px 14px; margin: 0 0 14px 0; background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 8px; color: #166534; font-size: 12.5px; line-height: 1.8; font-weight: 600; }
+  .code-box { background: #0F172A; color: #E2E8F0; padding: 12px 14px; border-radius: 8px; font-size: 12px; overflow-x: auto; line-height: 1.5; margin: 0; }
+</style>
+</head>
+<body>
+  <header class="hero">
+    <div>
+      <h1>Step 4 自动化测试 CBB 交付说明书</h1>
+      <p>生成时间：2026-12-23T22:20:00+08:00 ｜ 流水线版本：V2.2（LCS 模糊聚类 → 人工 HTML 勾选 → ATE MCP 生成 → 静态质检闭环）</p>
+    </div>
+    <div class="hero-badge">ATE MCP 生成 3/3 成功 ｜ 静态检查 100% PASS</div>
+  </header>
+  <main class="wrap">
+    
+            <article class="deliv-card">
+              <div class="deliv-head">
+                <div>
+                  <span class="unit-id">ATE_CBB_2026_001</span>
+                  <h2>CBB_HV_Precharge_With_OptionalCoolantCheck</h2>
+                  <div class="sub-line">生成脚本：<code>CBB_HV_Precharge_With_OptionalCoolantCheck.xml</code> ｜ 覆盖原脚本：EV_OBC_400V.xml, EV_OBC_800V.xml, DC_PSU_750V.xml, ESS_LiquidPCS_100kW.xml</div>
+                </div>
+                <div class="pass-seal">MCP 生成成功 · 静态检查 PASS</div>
+              </div>
+
+              <div class="flow-bar"><span class="pill pill-g">HVIL 高压互锁闭合校验</span> → <span class="pill pill-y">[if分支] 液冷管路流量与压差联锁检查</span> → <span class="pill pill-g">闭合直流预充继电器</span> → <span class="pill pill-g">设置直流母线限流预充源</span> → <span class="pill pill-g">等待并回读母线稳态电压</span> → <span class="pill pill-g">条件判定切主接触器/欠压急停</span></div>
+
+              <div class="grid-2">
+                <div>
+                  <h3>输入参数契约 (&lt;inputArgs&gt;)</h3>
+                  <table><thead><tr><th>参数名</th><th>类型</th><th>默认值</th><th>用途说明</th></tr></thead><tbody><tr><td><code>TargetBusVolt_V</code></td><td>float</td><td><code>400</code></td><td>直流母线目标预充电压</td></tr><tr><td><code>PrechargeCurrLimit_A</code></td><td>float</td><td><code>5</code></td><td>预充限流值</td></tr><tr><td><code>BusReadyMinVolt_V</code></td><td>float</td><td><code>390</code></td><td>if 分支允许切主接触器最低母线阈值</td></tr><tr><td><code>Enable_CoolantFlowCheck</code></td><td>bool</td><td><code>false</code></td><td>[新增分支开关] 液冷机型开启流量压差检查</td></tr></tbody></table>
+                  <h3>输出参数契约 (&lt;OutputArgs&gt;)</h3>
+                  <table><thead><tr><th>参数名</th><th>类型</th><th>用途说明</th></tr></thead><tbody><tr><td><code>MeasuredBusVolt_V</code></td><td>float</td><td>预充完成后回读母线实测电压（供下游加载步引用）</td></tr></tbody></table>
+                </div>
+                <div>
+                  <h3>静态脚本检查工具验收明细</h3>
+                  <ul class="check-list"><li>✓ XML Schema 与 &lt;OutputArgs&gt; 大小写规范校验：PASS</li><li>✓ 未声明变量与 Def-Use 数据流闭环校验：PASS</li><li>✓ riskyitem / cabinetshare 安全属性完整性校验：PASS</li><li>✓ 控制流 for/retry/if-else 边界闭合校验：PASS</li></ul>
+                  <h3>主脚本调用接入示例</h3>
+                  <pre class="code-box">&lt;callCBB unitName="CBB_HV_Precharge_With_OptionalCoolantCheck" refId="ATE_CBB_2026_001"&gt;
+    &lt;arg name=&quot;TargetBusVolt_V&quot; value=&quot;400&quot; /&gt;
+    &lt;arg name=&quot;PrechargeCurrLimit_A&quot; value=&quot;5&quot; /&gt;
+    &lt;arg name=&quot;BusReadyMinVolt_V&quot; value=&quot;390&quot; /&gt;
+    &lt;arg name=&quot;Enable_CoolantFlowCheck&quot; value=&quot;false&quot; /&gt;
+&lt;/callCBB&gt;</pre>
+                </div>
+              </div>
+            </article>
+            
+            <article class="deliv-card">
+              <div class="deliv-head">
+                <div>
+                  <span class="unit-id">ATE_CBB_2026_002</span>
+                  <h2>CBB_HV_SafeOff_RetryDischarge60V</h2>
+                  <div class="sub-line">生成脚本：<code>CBB_HV_SafeOff_RetryDischarge60V.xml</code> ｜ 覆盖原脚本：EV_OBC_400V.xml, EV_OBC_800V.xml, ESS_LiquidPCS_100kW.xml, DC_PSU_750V.xml</div>
+                </div>
+                <div class="pass-seal">MCP 生成成功 · 静态检查 PASS</div>
+              </div>
+
+              <div class="flow-bar"><span class="pill pill-g">交直流源载斜率卸载断源</span> → <span class="pill pill-g">闭合母线主动泄放回路</span> → <span class="pill pill-g">retry 轮询确认残压低于 60V 安全红线</span> → <span class="pill pill-y">[if分支] 测后辅助风机延时强冷吹扫</span></div>
+
+              <div class="grid-2">
+                <div>
+                  <h3>输入参数契约 (&lt;inputArgs&gt;)</h3>
+                  <table><thead><tr><th>参数名</th><th>类型</th><th>默认值</th><th>用途说明</th></tr></thead><tbody><tr><td><code>PowerRampDown_ms</code></td><td>int</td><td><code>400</code></td><td>功率斜率卸载时间</td></tr><tr><td><code>DischargeRetryMax</code></td><td>int</td><td><code>6</code></td><td>残压轮询最大重试次数</td></tr><tr><td><code>Enable_PostFanCool</code></td><td>bool</td><td><code>false</code></td><td>[新增分支开关] 测后是否执行强冷吹扫</td></tr></tbody></table>
+                  <h3>输出参数契约 (&lt;OutputArgs&gt;)</h3>
+                  <table><thead><tr><th>参数名</th><th>类型</th><th>用途说明</th></tr></thead><tbody><tr><td colspan="3" style="color:#64748B;">无外部输出参数 (&lt;OutputArgs/&gt;)</td></tr></tbody></table>
+                </div>
+                <div>
+                  <h3>静态脚本检查工具验收明细</h3>
+                  <ul class="check-list"><li>✓ XML Schema 与 &lt;OutputArgs&gt; 大小写规范校验：PASS</li><li>✓ 未声明变量与 Def-Use 数据流闭环校验：PASS</li><li>✓ riskyitem / cabinetshare 安全属性完整性校验：PASS</li><li>✓ 控制流 for/retry/if-else 边界闭合校验：PASS</li></ul>
+                  <h3>主脚本调用接入示例</h3>
+                  <pre class="code-box">&lt;callCBB unitName="CBB_HV_SafeOff_RetryDischarge60V" refId="ATE_CBB_2026_002"&gt;
+    &lt;arg name=&quot;PowerRampDown_ms&quot; value=&quot;400&quot; /&gt;
+    &lt;arg name=&quot;DischargeRetryMax&quot; value=&quot;6&quot; /&gt;
+    &lt;arg name=&quot;Enable_PostFanCool&quot; value=&quot;false&quot; /&gt;
+&lt;/callCBB&gt;</pre>
+                </div>
+              </div>
+            </article>
+            
+            <article class="deliv-card">
+              <div class="deliv-head">
+                <div>
+                  <span class="unit-id">ATE_CBB_2026_003</span>
+                  <h2>CBB_DFT_ForLoop_PinPullUp_Check</h2>
+                  <div class="sub-line">生成脚本：<code>CBB_DFT_ForLoop_PinPullUp_Check.xml</code> ｜ 覆盖原脚本：EV_OBC_400V.xml, EV_OBC_800V.xml, DC_PSU_750V.xml</div>
+                </div>
+                <div class="pass-seal">MCP 生成成功 · 静态检查 PASS</div>
+              </div>
+
+              <div class="flow-bar"><span class="pill pill-g">for 循环切入继电器上拉电阻</span> → <span class="pill pill-g">UDS 回读当前通道 ADC 采样电平</span> → <span class="pill pill-g">if 判定欠压并记录开路/对地短路不良</span></div>
+
+              <div class="grid-2">
+                <div>
+                  <h3>输入参数契约 (&lt;inputArgs&gt;)</h3>
+                  <table><thead><tr><th>参数名</th><th>类型</th><th>默认值</th><th>用途说明</th></tr></thead><tbody><tr><td><code>TotalPinCount</code></td><td>int</td><td><code>16</code></td><td>for 循环待扫描端子总数（局部循环变量自动隔离）</td></tr><tr><td><code>PullUpMinVolt_V</code></td><td>float</td><td><code>4.75</code></td><td>上拉有效最低电平阈值</td></tr></tbody></table>
+                  <h3>输出参数契约 (&lt;OutputArgs&gt;)</h3>
+                  <table><thead><tr><th>参数名</th><th>类型</th><th>用途说明</th></tr></thead><tbody><tr><td colspan="3" style="color:#64748B;">无外部输出参数 (&lt;OutputArgs/&gt;)</td></tr></tbody></table>
+                </div>
+                <div>
+                  <h3>静态脚本检查工具验收明细</h3>
+                  <ul class="check-list"><li>✓ XML Schema 与 &lt;OutputArgs&gt; 大小写规范校验：PASS</li><li>✓ 未声明变量与 Def-Use 数据流闭环校验：PASS</li><li>✓ riskyitem / cabinetshare 安全属性完整性校验：PASS</li><li>✓ 控制流 for/retry/if-else 边界闭合校验：PASS</li></ul>
+                  <h3>主脚本调用接入示例</h3>
+                  <pre class="code-box">&lt;callCBB unitName="CBB_DFT_ForLoop_PinPullUp_Check" refId="ATE_CBB_2026_003"&gt;
+    &lt;arg name=&quot;TotalPinCount&quot; value=&quot;16&quot; /&gt;
+    &lt;arg name=&quot;PullUpMinVolt_V&quot; value=&quot;4.75&quot; /&gt;
+&lt;/callCBB&gt;</pre>
+                </div>
+              </div>
+            </article>
+            
+  </main>
+</body>
+</html>

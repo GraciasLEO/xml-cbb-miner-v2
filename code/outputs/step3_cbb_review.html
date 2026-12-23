@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Step 3 候选 CBB 泛化审核工作台（V2.2 交互范例）</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 0 0 90px 0; font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; background: #F1F5F9; color: #0F172A; }
+  .topbar { background: linear-gradient(135deg, #0F172A, #1E3A8A); color: #FFF; padding: 22px 32px; }
+  .topbar h1 { margin: 0 0 6px 0; font-size: 22px; }
+  .topbar p { margin: 0; color: #CBD5E1; font-size: 13.5px; }
+  .kpi-bar { display: flex; gap: 16px; padding: 18px 32px 6px 32px; flex-wrap: wrap; }
+  .kpi { flex: 1; min-width: 180px; background: #FFF; border-radius: 10px; padding: 14px 18px; border: 1px solid #E2E8F0; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  .kpi span { display: block; font-size: 12px; color: #64748B; }
+  .kpi strong { font-size: 22px; color: #0F172A; }
+  .kpi.kpi-green strong { color: #059669; }
+  .kpi.kpi-red strong { color: #DC2626; }
+  .main { padding: 14px 32px; display: flex; flex-direction: column; gap: 20px; }
+  .cbb-card { background: #FFF; border-radius: 12px; border: 1px solid #CBD5E1; overflow: hidden; box-shadow: 0 2px 6px rgba(15,23,42,0.05); }
+  .card-pass { border-left: 6px solid #10B981; }
+  .card-reject { border-left: 6px solid #EF4444; opacity: 0.92; }
+  .card-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px; background: #F8FAFC; border-bottom: 1px solid #E2E8F0; flex-wrap: wrap; }
+  .approve-toggle { display: flex; align-items: center; gap: 8px; background: #EFF6FF; border: 1px solid #BFDBFE; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px; color: #1D4ED8; }
+  .approve-toggle input { width: 17px; height: 17px; cursor: pointer; }
+  .title-block { flex: 1; min-width: 280px; }
+  .title-block h2 { margin: 0 0 4px 0; font-size: 17px; }
+  .cbb-code { background: #1E293B; color: #FFF; padding: 2px 8px; border-radius: 5px; font-size: 12px; margin-right: 6px; vertical-align: middle; }
+  .desc { margin: 0; font-size: 13px; color: #475569; }
+  .badge { padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .badge-pass { background: #DCFCE7; color: #166534; }
+  .badge-reject { background: #FEE2E2; color: #991B1B; }
+  .metric-strip { display: flex; gap: 12px; padding: 10px 20px; background: #FFF; border-bottom: 1px dashed #E2E8F0; flex-wrap: wrap; }
+  .metric { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 6px 12px; font-size: 12px; }
+  .metric span { color: #64748B; margin-right: 6px; }
+  .metric strong { color: #0F172A; }
+  .card-body { display: grid; grid-template-columns: 1fr 1.25fr; gap: 22px; padding: 18px 20px; }
+  @media (max-width: 960px) { .card-body { grid-template-columns: 1fr; } }
+  h3 { margin: 0 0 10px 0; font-size: 14px; color: #1E293B; border-left: 3px solid #2563EB; padding-left: 8px; }
+  .flow-container { display: flex; flex-direction: column; align-items: stretch; }
+  .flow-step { border-radius: 8px; padding: 10px 12px; border: 1.5px solid; }
+  .step-common { background: #ECFDF5; border-color: #6EE7B7; }
+  .step-branch { background: #FEFCE8; border-color: #FACC15; border-style: dashed; }
+  .step-conflict { background: #FEF2F2; border-color: #FCA5A5; border-style: dashed; }
+  .flow-step-head { display: flex; align-items: center; gap: 8px; font-size: 11.5px; margin-bottom: 4px; }
+  .step-idx { font-weight: 700; color: #0F172A; }
+  .step-tag { font-weight: 600; padding: 1px 6px; border-radius: 4px; background: rgba(255,255,255,0.8); }
+  .pill-hv { margin-left: auto; background: #FEE2E2; color: #B91C1C; padding: 1px 6px; border-radius: 4px; font-weight: 600; }
+  .pill-lv { margin-left: auto; background: #E0F2FE; color: #0369A1; padding: 1px 6px; border-radius: 4px; font-weight: 600; }
+  .step-title { font-weight: 700; font-size: 13.5px; margin-bottom: 2px; }
+  .step-cmd code { font-size: 11.5px; color: #334155; }
+  .step-sub { font-size: 11.5px; color: #475569; margin-top: 4px; }
+  .flow-arrow { text-align: center; color: #94A3B8; font-weight: 700; line-height: 1.2; margin: 2px 0; }
+  .guard-list { list-style: none; padding: 0; margin: 0 0 16px 0; display: flex; flex-direction: column; gap: 6px; }
+  .guard-list li { font-size: 12.5px; padding: 7px 10px; border-radius: 6px; font-weight: 600; }
+  .g-ok { background: #F0FDF4; color: #166534; border: 1px solid #BBF7D0; }
+  .g-bad { background: #FEF2F2; color: #991B1B; border: 1px solid #FECACA; }
+  .arg-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 10px; }
+  .arg-table th, .arg-table td { border: 1px solid #E2E8F0; padding: 6px 8px; text-align: left; }
+  .arg-table th { background: #F1F5F9; color: #334155; }
+  .out-args { font-size: 12.5px; background: #F8FAFC; padding: 8px 10px; border-radius: 6px; border: 1px solid #E2E8F0; margin-bottom: 16px; }
+  .edit-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 12.5px; }
+  .edit-row label { width: 145px; color: #334155; font-weight: 600; flex-shrink: 0; }
+  .edit-row input { flex: 1; padding: 7px 10px; border: 1px solid #CBD5E1; border-radius: 6px; font-size: 12.5px; }
+  .sticky-footer { position: fixed; bottom: 0; left: 0; right: 0; background: #0F172A; color: #FFF; padding: 14px 32px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 -4px 12px rgba(0,0,0,0.18); z-index: 99; }
+  .btn-group { display: flex; gap: 12px; }
+  .btn { border: none; border-radius: 8px; padding: 10px 18px; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+  .btn-primary { background: #10B981; color: #FFF; }
+  .btn-primary:hover { background: #059669; }
+  .btn-secondary { background: #334155; color: #F8FAFC; }
+  .btn-secondary:hover { background: #475569; }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <h1>Step 3 候选 CBB 泛化审核工作台（零后端离线交互页）</h1>
+    <p>基于 Step 2 LCS 近似家族模糊聚类 + Step 3 防过度泛化 3 条红线校验 ｜ 勾选确认后一键导出 JSON 供 Step 4 ATE MCP 自动生成脚本</p>
+  </header>
+
+  <div class="kpi-bar">
+    <div class="kpi"><span>挖掘候选家族总数</span><strong>4 个</strong></div>
+    <div class="kpi kpi-green"><span>通过 3 条红线推荐生成</span><strong>3 个</strong></div>
+    <div class="kpi kpi-red"><span>红线拦截假复用</span><strong>1 个</strong></div>
+    <div class="kpi"><span>预计跨脚本节省总步骤</span><strong>30 步</strong></div>
+  </div>
+
+  <main class="main">
+    
+            <section class="cbb-card card-pass" data-cbb-id="CBB-01">
+              <div class="card-header">
+                <label class="approve-toggle">
+                  <input type="checkbox" class="cbb-check" data-id="CBB-01" checked onchange="updateSummary()">
+                  <span>纳入 Step 4 MCP 生成</span>
+                </label>
+                <div class="title-block">
+                  <h2><span class="cbb-code">CBB-01</span> CBB_HV_Precharge_With_OptionalCoolantCheck</h2>
+                  <p class="desc">高压互锁、可选液冷流量联锁、限流预充及带欠压急停（if/else）的主接触器切入序列</p>
+                </div>
+                <div><span class="badge badge-pass">3 条红线全部 PASS · 推荐生成</span></div>
+              </div>
+
+              <div class="metric-strip">
+                <div class="metric"><span>复用场景扩展</span><strong>3 → 4 个脚本</strong></div>
+                <div class="metric"><span>LCS 家族相似度</span><strong>83.3%</strong></div>
+                <div class="metric"><span>公共主干占比</span><strong>83.3%</strong></div>
+                <div class="metric"><span>新增分支入参</span><strong>1 个</strong></div>
+                <div class="metric"><span>预计节省步骤</span><strong>15 步</strong></div>
+              </div>
+
+              <div class="card-body">
+                <div class="col-flow">
+                  <h3>可视化 Diff 步骤流（绿 = 公共主干 ｜ 黄 = 建议新增 if 分支）</h3>
+                  <div class="flow-container">
+                <div class="flow-step step-common">
+                  <div class="flow-step-head">
+                    <span class="step-idx">Step 1</span>
+                    <span class="step-tag">公共主干</span>
+                    <span class="pill-hv">HV Risk</span>
+                  </div>
+                  <div class="step-title">HVIL 高压互锁闭合校验</div>
+                  <div class="step-cmd"><code>STEP:CmdCheckHVIL</code></div>
+                  <div class="step-sub">覆盖: OBC_400V, OBC_800V, DC_PSU_750V, ESS_LiquidPCS</div>
+                </div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-step step-branch">
+                  <div class="flow-step-head">
+                    <span class="step-idx">Step 2</span>
+                    <span class="step-tag">建议 if 分支 (Enable_CoolantFlowCheck)</span>
+                    <span class="pill-hv">HV Risk</span>
+                  </div>
+                  <div class="step-title">液冷管路流量与压差联锁检查</div>
+                  <div class="step-cmd"><code>STEP:CmdCoolantFlowCheck</code></div>
+                  <div class="step-sub">仅液冷机型需要：建议用 if (${Enable_CoolantFlowCheck} == true) 包裹，即可将复用面由 3 扩至 4 个场景</div>
+                </div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-step step-common">
+                  <div class="flow-step-head">
+                    <span class="step-idx">Step 3</span>
+                    <span class="step-tag">公共主干</span>
+                    <span class="pill-hv">HV Risk</span>
+                  </div>
+                  <div class="step-title">闭合直流预充继电器</div>
+                  <div class="step-cmd"><code>STEP:CmdRelayMatrixSet[K_PRE_HV=ON]</code></div>
+                  <div class="step-sub">覆盖: OBC_400V, OBC_800V, DC_PSU_750V, ESS_LiquidPCS</div>
+                </div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-step step-common">
+                  <div class="flow-step-head">
+                    <span class="step-idx">Step 4</span>
+                    <span class="step-tag">公共主干</span>
+                    <span class="pill-hv">HV Risk</span>
+                  </div>
+                  <div class="step-title">设置直流母线限流预充源</div>
+                  <div class="step-cmd"><code>STEP:CmdDCSourceOutput[ON]</code></div>
+                  <div class="step-sub">覆盖: OBC_400V, OBC_800V, DC_PSU_750V, ESS_LiquidPCS</div>
+                </div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-step step-common">
+                  <div class="flow-step-head">
+                    <span class="step-idx">Step 5</span>
+                    <span class="step-tag">公共主干</span>
+                    <span class="pill-hv">HV Risk</span>
+                  </div>
+                  <div class="step-title">等待并回读母线稳态电压</div>
+                  <div class="step-cmd"><code>STEP:CmdMeasureDCBus</code></div>
+                  <div class="step-sub">覆盖: OBC_400V, OBC_800V, DC_PSU_750V, ESS_LiquidPCS</div>
+                </div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-step step-common">
+                  <div class="flow-step-head">
+                    <span class="step-idx">Step 6</span>
+                    <span class="step-tag">公共主干</span>
+                    <span class="pill-hv">HV Risk</span>
+                  </div>
+                  <div class="step-title">条件判定切主接触器/欠压急停</div>
+                  <div class="step-cmd"><code>IF(BusReady){MainRelayOn|Abort}</code></div>
+                  <div class="step-sub">覆盖: OBC_400V, OBC_800V, DC_PSU_750V, ESS_LiquidPCS</div>
+                </div>
+                </div>
+                </div>
+                <div class="col-meta">
+                  <h3>防过度泛化 3 条红线自动校验</h3>
+                  <ul class="guard-list"><li class="g-ok">PASS 红线1 [主干占比]：公共主干 83.3% &gt;= 70%，无顶层假复用分支</li><li class="g-ok">PASS 红线2 [分支参数]：新增分支控制入参 1 个 &lt;= 3，接口简洁</li><li class="g-ok">PASS 红线3 [安全域隔离]：全部步骤归属同一 高压安全域 (riskyitem=true)</li></ul>
+
+                  <h3>提炼接口契约（&lt;inputArgs&gt; / &lt;OutputArgs&gt;）</h3>
+                  <table class="arg-table">
+                    <thead><tr><th>入参名</th><th>类型</th><th>默认值</th><th>观测样本</th><th>说明</th></tr></thead>
+                    <tbody><tr><td><code>TargetBusVolt_V</code></td><td>float</td><td><code>400</code></td><td>400 | 750 | 800 | 1200</td><td>直流母线目标预充电压</td></tr><tr><td><code>PrechargeCurrLimit_A</code></td><td>float</td><td><code>5</code></td><td>5 | 6 | 8 | 10</td><td>预充限流值</td></tr><tr><td><code>BusReadyMinVolt_V</code></td><td>float</td><td><code>390</code></td><td>390 | 740 | 785 | 1180</td><td>if 分支允许切主接触器最低母线阈值</td></tr><tr><td><code>Enable_CoolantFlowCheck</code></td><td>bool</td><td><code>false</code></td><td>false | true</td><td>[新增分支开关] 液冷机型开启流量压差检查</td></tr></tbody>
+                  </table>
+                  <div class="out-args"><strong>输出参数 (&lt;OutputArgs&gt;)：</strong><code>MeasuredBusVolt_V</code> (预充完成后回读母线实测电压（供下游加载步引用）)</div>
+
+                  <h3>人工复核微调（直接写入导出 JSON 传给 Step 4 MCP）</h3>
+                  <div class="edit-row">
+                    <label>最终落库 CBB 名称：</label>
+                    <input type="text" class="edit-name" data-id="CBB-01" value="CBB_HV_Precharge_With_OptionalCoolantCheck">
+                  </div>
+                  <div class="edit-row">
+                    <label>审核修改意见 / 备注：</label>
+                    <input type="text" class="edit-note" data-id="CBB-01" placeholder="例如：确认无误直接生成，或补充入参限值说明">
+                  </div>
+                </div>
+              </div>
+            </section>
+            
+            <section class="cbb-card card-pass" data-cbb-id="CBB-02">
+              <div class="card-header">
+                <label class="approve-toggle">
+                  <input type="checkbox" class="cbb-check" data-id="CBB-02" checked onchange="updateSummary()">
+                  <span>纳入 Step 4 MCP 生成</span>
+                </label>
+                <div class="title-block">
+                  <h2><span class="cbb-code">CBB-02</span> CBB_HV_SafeOff_RetryDischarge60V</h2>
+                  <p class="desc">高功率软卸载、主动泄放、retry 轮询残压&lt;60V 确认及可选测后延时强冷安全退机模块</p>
+                </div>
+                <div><span class="badge badge-pass">3 条红线全部 PASS · 推荐生成</span></div>
+              </div>
+
+              <div class="metric-strip">
+                <div class="metric"><span>复用场景扩展</span><strong>3 → 4 个脚本</strong></div>
+                <div class="metric"><span>LCS 家族相似度</span><strong>75.0%</strong></div>
+                <div class="metric"><span>公共主干占比</span><strong>75.0%</strong></div>
+                <div class="metric"><span>新增分支入参</span><strong>1 个</strong></div>
+                <div class="metric"><span>预计节省步骤</span><strong>9 步</strong></div>
+              </div>
+
+              <div class="card-body">
+                <div class="col-flow">
+                  <h3>可视化 Diff 步骤流（绿 = 公共主干 ｜ 黄 = 建议新增 if 分支）</h3>
+                  <div class="flow-container">
+                <div class="flow-step step-common">
+                  <div class="flow-step-head">
+                    <span class="step-idx">Step 1</span>
+                    <span class="step-tag">公共主干</span>
+                    <span class="pill-hv">HV Risk</span>
+                  </div>
+                  <div class="step-title">交直流源载斜率卸载断源</div>
+                  <div class="step-cmd"><code>STEP:CmdPowerSafeOff</code></div>
+                  <div class="step-sub">覆盖: OBC_400V, OBC_800V, ESS_LiquidPCS, DC_PSU_750V</div>
+                </div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-step step-common">
+                  <div class="flow-step-head">
+                    <span class="step-idx">Step 2</span>
+                    <span class="step-tag">公共主干</span>
+                    <span class="pill-hv">HV Risk</span>
+                  </div>
+                  <div class="step-title">闭合母线主动泄放回路</div>
+                  <div class="step-cmd"><code>STEP:CmdRelayMatrixSet[K_DISCHARGE=ON]</code></div>
+                  <div class="step-sub">覆盖: OBC_400V, OBC_800V, ESS_LiquidPCS, DC_PSU_750V</div>
+                </div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-step step-common">
+                  <div class="flow-step-head">
+                    <span class="step-idx">Step 3</span>
+                    <span class="step-tag">公共主干</span>
+                    <span class="pill-hv">HV Risk</span>
+                  </div>
+                  <div class="step-title">retry 轮询确认残压低于 60V 安全红线</div>
+                  <div class="step-cmd"><code>RETRY{CmdMeasureDCBus(&lt;60V)}</code></div>
+                  <div class="step-sub">覆盖: OBC_400V, OBC_800V, ESS_LiquidPCS, DC_PSU_750V</div>
+                </div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-step step-branch">
+                  <div class="flow-step-head">
+                    <span class="step-idx">Step 4</span>
+                    <span class="step-tag">建议 if 分支 (Enable_PostFanCool)</span>
+                    <span class="pill-hv">HV Risk</span>
+                  </div>
+                  <div class="step-title">测后辅助风机延时强冷吹扫</div>
+                  <div class="step-cmd"><code>STEP:CmdFanPostCool</code></div>
+                  <div class="step-sub">仅高热密风冷电源需要：外加布尔开关参数即可 4 线统一共用</div>
+                </div>
+                </div>
+                </div>
+                <div class="col-meta">
+                  <h3>防过度泛化 3 条红线自动校验</h3>
+                  <ul class="guard-list"><li class="g-ok">PASS 红线1 [主干占比]：公共主干 75.0% &gt;= 70%，无顶层假复用分支</li><li class="g-ok">PASS 红线2 [分支参数]：新增分支控制入参 1 个 &lt;= 3，接口简洁</li><li class="g-ok">PASS 红线3 [安全域隔离]：全部步骤归属同一 高压安全域 (riskyitem=true)</li></ul>
+
+                  <h3>提炼接口契约（&lt;inputArgs&gt; / &lt;OutputArgs&gt;）</h3>
+                  <table class="arg-table">
+                    <thead><tr><th>入参名</th><th>类型</th><th>默认值</th><th>观测样本</th><th>说明</th></tr></thead>
+                    <tbody><tr><td><code>PowerRampDown_ms</code></td><td>int</td><td><code>400</code></td><td>300 | 400 | 500 | 1000</td><td>功率斜率卸载时间</td></tr><tr><td><code>DischargeRetryMax</code></td><td>int</td><td><code>6</code></td><td>5 | 6 | 8 | 10</td><td>残压轮询最大重试次数</td></tr><tr><td><code>Enable_PostFanCool</code></td><td>bool</td><td><code>false</code></td><td>false | true</td><td>[新增分支开关] 测后是否执行强冷吹扫</td></tr></tbody>
+                  </table>
+                  <div class="out-args"><strong>输出参数 (&lt;OutputArgs&gt;)：</strong>无下游外部依赖出参</div>
+
+                  <h3>人工复核微调（直接写入导出 JSON 传给 Step 4 MCP）</h3>
+                  <div class="edit-row">
+                    <label>最终落库 CBB 名称：</label>
+                    <input type="text" class="edit-name" data-id="CBB-02" value="CBB_HV_SafeOff_RetryDischarge60V">
+                  </div>
+                  <div class="edit-row">
+                    <label>审核修改意见 / 备注：</label>
+                    <input type="text" class="edit-note" data-id="CBB-02" placeholder="例如：确认无误直接生成，或补充入参限值说明">
+                  </div>
+                </div>
+              </div>
+            </section>
+            
+            <section class="cbb-card card-pass" data-cbb-id="CBB-03">
+              <div class="card-header">
+                <label class="approve-toggle">
+                  <input type="checkbox" class="cbb-check" data-id="CBB-03" checked onchange="updateSummary()">
+                  <span>纳入 Step 4 MCP 生成</span>
+                </label>
+                <div class="title-block">
+                  <h2><span class="cbb-code">CBB-03</span> CBB_DFT_ForLoop_PinPullUp_Check</h2>
+                  <p class="desc">多通道低压 I/O 端子 for 循环继电器上拉切换 + UDS 电平回读 + if 故障定位序列</p>
+                </div>
+                <div><span class="badge badge-pass">3 条红线全部 PASS · 推荐生成</span></div>
+              </div>
+
+              <div class="metric-strip">
+                <div class="metric"><span>复用场景扩展</span><strong>3 → 3 个脚本</strong></div>
+                <div class="metric"><span>LCS 家族相似度</span><strong>100.0%</strong></div>
+                <div class="metric"><span>公共主干占比</span><strong>100.0%</strong></div>
+                <div class="metric"><span>新增分支入参</span><strong>0 个</strong></div>
+                <div class="metric"><span>预计节省步骤</span><strong>6 步</strong></div>
+              </div>
+
+              <div class="card-body">
+                <div class="col-flow">
+                  <h3>可视化 Diff 步骤流（绿 = 公共主干 ｜ 黄 = 建议新增 if 分支）</h3>
+                  <div class="flow-container">
+                <div class="flow-step step-common">
+                  <div class="flow-step-head">
+                    <span class="step-idx">Step 1</span>
+                    <span class="step-tag">公共主干</span>
+                    <span class="pill-lv">LV Safe</span>
+                  </div>
+                  <div class="step-title">for 循环切入继电器上拉电阻</div>
+                  <div class="step-cmd"><code>FOR(pin_idx){CmdRelayPullSwitch[PULL_UP]}</code></div>
+                  <div class="step-sub">覆盖: OBC_400V, OBC_800V, DC_PSU_750V</div>
+                </div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-step step-common">
+                  <div class="flow-step-head">
+                    <span class="step-idx">Step 2</span>
+                    <span class="step-tag">公共主干</span>
+                    <span class="pill-lv">LV Safe</span>
+                  </div>
+                  <div class="step-title">UDS 回读当前通道 ADC 采样电平</div>
+                  <div class="step-cmd"><code>FOR(pin_idx){CmdUDSReadPinVolt}</code></div>
+                  <div class="step-sub">覆盖: OBC_400V, OBC_800V, DC_PSU_750V</div>
+                </div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-step step-common">
+                  <div class="flow-step-head">
+                    <span class="step-idx">Step 3</span>
+                    <span class="step-tag">公共主干</span>
+                    <span class="pill-lv">LV Safe</span>
+                  </div>
+                  <div class="step-title">if 判定欠压并记录开路/对地短路不良</div>
+                  <div class="step-cmd"><code>FOR(pin_idx){IF(Volt&lt;Min){CmdSetFailCode}}</code></div>
+                  <div class="step-sub">覆盖: OBC_400V, OBC_800V, DC_PSU_750V</div>
+                </div>
+                </div>
+                </div>
+                <div class="col-meta">
+                  <h3>防过度泛化 3 条红线自动校验</h3>
+                  <ul class="guard-list"><li class="g-ok">PASS 红线1 [主干占比]：公共主干 100.0% &gt;= 70%，无顶层假复用分支</li><li class="g-ok">PASS 红线2 [分支参数]：新增分支控制入参 0 个 &lt;= 3，接口简洁</li><li class="g-ok">PASS 红线3 [安全域隔离]：全部步骤归属同一 常规低压域 (riskyitem=false)</li></ul>
+
+                  <h3>提炼接口契约（&lt;inputArgs&gt; / &lt;OutputArgs&gt;）</h3>
+                  <table class="arg-table">
+                    <thead><tr><th>入参名</th><th>类型</th><th>默认值</th><th>观测样本</th><th>说明</th></tr></thead>
+                    <tbody><tr><td><code>TotalPinCount</code></td><td>int</td><td><code>16</code></td><td>8 | 16 | 24</td><td>for 循环待扫描端子总数（局部循环变量自动隔离）</td></tr><tr><td><code>PullUpMinVolt_V</code></td><td>float</td><td><code>4.75</code></td><td>4.70 | 4.75 | 4.80</td><td>上拉有效最低电平阈值</td></tr></tbody>
+                  </table>
+                  <div class="out-args"><strong>输出参数 (&lt;OutputArgs&gt;)：</strong>无下游外部依赖出参</div>
+
+                  <h3>人工复核微调（直接写入导出 JSON 传给 Step 4 MCP）</h3>
+                  <div class="edit-row">
+                    <label>最终落库 CBB 名称：</label>
+                    <input type="text" class="edit-name" data-id="CBB-03" value="CBB_DFT_ForLoop_PinPullUp_Check">
+                  </div>
+                  <div class="edit-row">
+                    <label>审核修改意见 / 备注：</label>
+                    <input type="text" class="edit-note" data-id="CBB-03" placeholder="例如：确认无误直接生成，或补充入参限值说明">
+                  </div>
+                </div>
+              </div>
+            </section>
+            
+            <section class="cbb-card card-reject" data-cbb-id="CBB-04">
+              <div class="card-header">
+                <label class="approve-toggle">
+                  <input type="checkbox" class="cbb-check" data-id="CBB-04"  onchange="updateSummary()">
+                  <span>纳入 Step 4 MCP 生成</span>
+                </label>
+                <div class="title-block">
+                  <h2><span class="cbb-code">CBB-04</span> CBB_REJECTED_MixedSafetyAndPower_Demo</h2>
+                  <p class="desc">[红线拦截示例] 强行用顶层 Mode 分支拼接气密检漏与高压对拖的伪复用方案（应拆分为独立模块）</p>
+                </div>
+                <div><span class="badge badge-reject">触发防过度泛化红线 · 默认跳过</span></div>
+              </div>
+
+              <div class="metric-strip">
+                <div class="metric"><span>复用场景扩展</span><strong>0 → 2 个脚本</strong></div>
+                <div class="metric"><span>LCS 家族相似度</span><strong>25.0%</strong></div>
+                <div class="metric"><span>公共主干占比</span><strong>25.0%</strong></div>
+                <div class="metric"><span>新增分支入参</span><strong>4 个</strong></div>
+                <div class="metric"><span>预计节省步骤</span><strong>0 步</strong></div>
+              </div>
+
+              <div class="card-body">
+                <div class="col-flow">
+                  <h3>可视化 Diff 步骤流（绿 = 公共主干 ｜ 黄 = 建议新增 if 分支）</h3>
+                  <div class="flow-container">
+                <div class="flow-step step-common">
+                  <div class="flow-step-head">
+                    <span class="step-idx">Step 1</span>
+                    <span class="step-tag">公共主干</span>
+                    <span class="pill-lv">LV Safe</span>
+                  </div>
+                  <div class="step-title">UDS 读取基础状态字</div>
+                  <div class="step-cmd"><code>STEP:CmdUDSReadDID</code></div>
+                  <div class="step-sub">覆盖: OBC_400V, ESS_PCS</div>
+                </div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-step step-conflict">
+                  <div class="flow-step-head">
+                    <span class="step-idx">Step 2</span>
+                    <span class="step-tag">冲突/假复用 (Mode==A)</span>
+                    <span class="pill-lv">LV Safe</span>
+                  </div>
+                  <div class="step-title">机械压降气密检漏（非高压）</div>
+                  <div class="step-cmd"><code>STEP:CmdAirtightCheck</code></div>
+                  <div class="step-sub">非高压气密分支</div>
+                </div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-step step-conflict">
+                  <div class="flow-step-head">
+                    <span class="step-idx">Step 3</span>
+                    <span class="step-tag">冲突/假复用 (Mode==B)</span>
+                    <span class="pill-hv">HV Risk</span>
+                  </div>
+                  <div class="step-title">交流耐压安规测试（高压）</div>
+                  <div class="step-cmd"><code>STEP:CmdHipotTest</code></div>
+                  <div class="step-sub">跨安全域混入高压安规</div>
+                </div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-step step-conflict">
+                  <div class="flow-step-head">
+                    <span class="step-idx">Step 4</span>
+                    <span class="step-tag">冲突/假复用 (Mode==B)</span>
+                    <span class="pill-hv">HV Risk</span>
+                  </div>
+                  <div class="step-title">百千瓦背靠背对拖运行</div>
+                  <div class="step-cmd"><code>STEP:CmdPCSBackToBack</code></div>
+                  <div class="step-sub">与前序完全不同的大功率加载</div>
+                </div>
+                </div>
+                </div>
+                <div class="col-meta">
+                  <h3>防过度泛化 3 条红线自动校验</h3>
+                  <ul class="guard-list"><li class="g-bad">REJECT 红线1 [主干占比]：检测到顶层 if/else 假复用，严禁强行合并</li><li class="g-bad">REJECT 红线2 [分支参数]：新增分支控制入参 4 个 &gt; 3，存在过度泛化风险</li><li class="g-bad">REJECT 红线3 [安全域隔离]：混入了不同 riskyitem 风险域步骤，禁止跨安全域合并</li></ul>
+
+                  <h3>提炼接口契约（&lt;inputArgs&gt; / &lt;OutputArgs&gt;）</h3>
+                  <table class="arg-table">
+                    <thead><tr><th>入参名</th><th>类型</th><th>默认值</th><th>观测样本</th><th>说明</th></tr></thead>
+                    <tbody><tr><td><code>ProductMode</code></td><td>enum</td><td><code>A</code></td><td>A | B</td><td>顶层假复用切换开关（触发红线1拦截）</td></tr><tr><td><code>Enable_Leak</code></td><td>bool</td><td><code>true</code></td><td>true | false</td><td>冗余分支开关 2</td></tr><tr><td><code>Enable_Hipot</code></td><td>bool</td><td><code>false</code></td><td>true | false</td><td>冗余分支开关 3</td></tr><tr><td><code>Enable_B2B</code></td><td>bool</td><td><code>false</code></td><td>true | false</td><td>冗余分支开关 4</td></tr></tbody>
+                  </table>
+                  <div class="out-args"><strong>输出参数 (&lt;OutputArgs&gt;)：</strong>无下游外部依赖出参</div>
+
+                  <h3>人工复核微调（直接写入导出 JSON 传给 Step 4 MCP）</h3>
+                  <div class="edit-row">
+                    <label>最终落库 CBB 名称：</label>
+                    <input type="text" class="edit-name" data-id="CBB-04" value="CBB_REJECTED_MixedSafetyAndPower_Demo">
+                  </div>
+                  <div class="edit-row">
+                    <label>审核修改意见 / 备注：</label>
+                    <input type="text" class="edit-note" data-id="CBB-04" placeholder="例如：确认无误直接生成，或补充入参限值说明">
+                  </div>
+                </div>
+              </div>
+            </section>
+            
+  </main>
+
+  <footer class="sticky-footer">
+    <div id="selectionSummary">已勾选 <strong>3</strong> 个候选 CBB 准备移交 Step 4 ATE MCP 生成</div>
+    <div class="btn-group">
+      <button class="btn btn-secondary" onclick="copyDecisionJson()">复制决策 JSON</button>
+      <button class="btn btn-primary" onclick="downloadDecisionJson()">一键导出 approved_cbbs.json（对接 Step 4 MCP）</button>
+    </div>
+  </footer>
+
+<script>
+const RAW_CANDIDATES = [{"cbb_id": "CBB-01", "cbb_name": "CBB_HV_Precharge_With_OptionalCoolantCheck", "business_desc": "高压互锁、可选液冷流量联锁、限流预充及带欠压急停（if/else）的主接触器切入序列", "source_scripts": ["EV_OBC_400V.xml", "EV_OBC_800V.xml", "DC_PSU_750V.xml", "ESS_LiquidPCS_100kW.xml"], "exact_reuse_count": 3, "generalized_reuse_count": 4, "similarity_pct": 83.3, "backbone_ratio_pct": 83.3, "added_branch_args": 1, "same_risk_domain": true, "guardrail_passed": true, "guardrail_notes": ["PASS 红线1 [主干占比]：公共主干 83.3% >= 70%，无顶层假复用分支", "PASS 红线2 [分支参数]：新增分支控制入参 1 个 <= 3，接口简洁", "PASS 红线3 [安全域隔离]：全部步骤归属同一 高压安全域 (riskyitem=true)"], "aligned_steps": [{"kind": "COMMON", "step": {"step_sig": "STEP:CmdCheckHVIL", "display_cn": "HVIL 高压互锁闭合校验", "cmd_class": "CmdCheckHVIL", "risky_item": true, "params": {}}, "present_in": ["OBC_400V", "OBC_800V", "DC_PSU_750V", "ESS_LiquidPCS"], "suggested_guard_arg": "", "note": ""}, {"kind": "DIFF_OPTIONAL", "step": {"step_sig": "STEP:CmdCoolantFlowCheck", "display_cn": "液冷管路流量与压差联锁检查", "cmd_class": "CmdCoolantFlowCheck", "risky_item": true, "params": {}}, "present_in": ["ESS_LiquidPCS"], "suggested_guard_arg": "Enable_CoolantFlowCheck", "note": "仅液冷机型需要：建议用 if (${Enable_CoolantFlowCheck} == true) 包裹，即可将复用面由 3 扩至 4 个场景"}, {"kind": "COMMON", "step": {"step_sig": "STEP:CmdRelayMatrixSet[K_PRE_HV=ON]", "display_cn": "闭合直流预充继电器", "cmd_class": "CmdRelayMatrixSet", "risky_item": true, "params": {}}, "present_in": ["OBC_400V", "OBC_800V", "DC_PSU_750V", "ESS_LiquidPCS"], "suggested_guard_arg": "", "note": ""}, {"kind": "COMMON", "step": {"step_sig": "STEP:CmdDCSourceOutput[ON]", "display_cn": "设置直流母线限流预充源", "cmd_class": "CmdDCSourceOutput", "risky_item": true, "params": {}}, "present_in": ["OBC_400V", "OBC_800V", "DC_PSU_750V", "ESS_LiquidPCS"], "suggested_guard_arg": "", "note": ""}, {"kind": "COMMON", "step": {"step_sig": "STEP:CmdMeasureDCBus", "display_cn": "等待并回读母线稳态电压", "cmd_class": "CmdMeasureDCBus", "risky_item": true, "params": {}}, "present_in": ["OBC_400V", "OBC_800V", "DC_PSU_750V", "ESS_LiquidPCS"], "suggested_guard_arg": "", "note": ""}, {"kind": "COMMON", "step": {"step_sig": "IF(BusReady){MainRelayOn|Abort}", "display_cn": "条件判定切主接触器/欠压急停", "cmd_class": "if/else", "risky_item": true, "params": {}}, "present_in": ["OBC_400V", "OBC_800V", "DC_PSU_750V", "ESS_LiquidPCS"], "suggested_guard_arg": "", "note": ""}], "input_args": [{"name": "TargetBusVolt_V", "type": "float", "default": "400", "samples": "400 | 750 | 800 | 1200", "desc": "直流母线目标预充电压"}, {"name": "PrechargeCurrLimit_A", "type": "float", "default": "5", "samples": "5 | 6 | 8 | 10", "desc": "预充限流值"}, {"name": "BusReadyMinVolt_V", "type": "float", "default": "390", "samples": "390 | 740 | 785 | 1180", "desc": "if 分支允许切主接触器最低母线阈值"}, {"name": "Enable_CoolantFlowCheck", "type": "bool", "default": "false", "samples": "false | true", "desc": "[新增分支开关] 液冷机型开启流量压差检查"}], "output_args": [{"name": "MeasuredBusVolt_V", "type": "float", "desc": "预充完成后回读母线实测电压（供下游加载步引用）"}], "saved_steps_total": 15, "default_approved": true}, {"cbb_id": "CBB-02", "cbb_name": "CBB_HV_SafeOff_RetryDischarge60V", "business_desc": "高功率软卸载、主动泄放、retry 轮询残压<60V 确认及可选测后延时强冷安全退机模块", "source_scripts": ["EV_OBC_400V.xml", "EV_OBC_800V.xml", "ESS_LiquidPCS_100kW.xml", "DC_PSU_750V.xml"], "exact_reuse_count": 3, "generalized_reuse_count": 4, "similarity_pct": 75.0, "backbone_ratio_pct": 75.0, "added_branch_args": 1, "same_risk_domain": true, "guardrail_passed": true, "guardrail_notes": ["PASS 红线1 [主干占比]：公共主干 75.0% >= 70%，无顶层假复用分支", "PASS 红线2 [分支参数]：新增分支控制入参 1 个 <= 3，接口简洁", "PASS 红线3 [安全域隔离]：全部步骤归属同一 高压安全域 (riskyitem=true)"], "aligned_steps": [{"kind": "COMMON", "step": {"step_sig": "STEP:CmdPowerSafeOff", "display_cn": "交直流源载斜率卸载断源", "cmd_class": "CmdPowerSafeOff", "risky_item": true, "params": {}}, "present_in": ["OBC_400V", "OBC_800V", "ESS_LiquidPCS", "DC_PSU_750V"], "suggested_guard_arg": "", "note": ""}, {"kind": "COMMON", "step": {"step_sig": "STEP:CmdRelayMatrixSet[K_DISCHARGE=ON]", "display_cn": "闭合母线主动泄放回路", "cmd_class": "CmdRelayMatrixSet", "risky_item": true, "params": {}}, "present_in": ["OBC_400V", "OBC_800V", "ESS_LiquidPCS", "DC_PSU_750V"], "suggested_guard_arg": "", "note": ""}, {"kind": "COMMON", "step": {"step_sig": "RETRY{CmdMeasureDCBus(<60V)}", "display_cn": "retry 轮询确认残压低于 60V 安全红线", "cmd_class": "retry", "risky_item": true, "params": {}}, "present_in": ["OBC_400V", "OBC_800V", "ESS_LiquidPCS", "DC_PSU_750V"], "suggested_guard_arg": "", "note": ""}, {"kind": "DIFF_OPTIONAL", "step": {"step_sig": "STEP:CmdFanPostCool", "display_cn": "测后辅助风机延时强冷吹扫", "cmd_class": "CmdFanPostCool", "risky_item": true, "params": {}}, "present_in": ["DC_PSU_750V"], "suggested_guard_arg": "Enable_PostFanCool", "note": "仅高热密风冷电源需要：外加布尔开关参数即可 4 线统一共用"}], "input_args": [{"name": "PowerRampDown_ms", "type": "int", "default": "400", "samples": "300 | 400 | 500 | 1000", "desc": "功率斜率卸载时间"}, {"name": "DischargeRetryMax", "type": "int", "default": "6", "samples": "5 | 6 | 8 | 10", "desc": "残压轮询最大重试次数"}, {"name": "Enable_PostFanCool", "type": "bool", "default": "false", "samples": "false | true", "desc": "[新增分支开关] 测后是否执行强冷吹扫"}], "output_args": [], "saved_steps_total": 9, "default_approved": true}, {"cbb_id": "CBB-03", "cbb_name": "CBB_DFT_ForLoop_PinPullUp_Check", "business_desc": "多通道低压 I/O 端子 for 循环继电器上拉切换 + UDS 电平回读 + if 故障定位序列", "source_scripts": ["EV_OBC_400V.xml", "EV_OBC_800V.xml", "DC_PSU_750V.xml"], "exact_reuse_count": 3, "generalized_reuse_count": 3, "similarity_pct": 100.0, "backbone_ratio_pct": 100.0, "added_branch_args": 0, "same_risk_domain": true, "guardrail_passed": true, "guardrail_notes": ["PASS 红线1 [主干占比]：公共主干 100.0% >= 70%，无顶层假复用分支", "PASS 红线2 [分支参数]：新增分支控制入参 0 个 <= 3，接口简洁", "PASS 红线3 [安全域隔离]：全部步骤归属同一 常规低压域 (riskyitem=false)"], "aligned_steps": [{"kind": "COMMON", "step": {"step_sig": "FOR(pin_idx){CmdRelayPullSwitch[PULL_UP]}", "display_cn": "for 循环切入继电器上拉电阻", "cmd_class": "for/testStep", "risky_item": false, "params": {}}, "present_in": ["OBC_400V", "OBC_800V", "DC_PSU_750V"], "suggested_guard_arg": "", "note": ""}, {"kind": "COMMON", "step": {"step_sig": "FOR(pin_idx){CmdUDSReadPinVolt}", "display_cn": "UDS 回读当前通道 ADC 采样电平", "cmd_class": "for/testStep", "risky_item": false, "params": {}}, "present_in": ["OBC_400V", "OBC_800V", "DC_PSU_750V"], "suggested_guard_arg": "", "note": ""}, {"kind": "COMMON", "step": {"step_sig": "FOR(pin_idx){IF(Volt<Min){CmdSetFailCode}}", "display_cn": "if 判定欠压并记录开路/对地短路不良", "cmd_class": "for/if", "risky_item": false, "params": {}}, "present_in": ["OBC_400V", "OBC_800V", "DC_PSU_750V"], "suggested_guard_arg": "", "note": ""}], "input_args": [{"name": "TotalPinCount", "type": "int", "default": "16", "samples": "8 | 16 | 24", "desc": "for 循环待扫描端子总数（局部循环变量自动隔离）"}, {"name": "PullUpMinVolt_V", "type": "float", "default": "4.75", "samples": "4.70 | 4.75 | 4.80", "desc": "上拉有效最低电平阈值"}], "output_args": [], "saved_steps_total": 6, "default_approved": true}, {"cbb_id": "CBB-04", "cbb_name": "CBB_REJECTED_MixedSafetyAndPower_Demo", "business_desc": "[红线拦截示例] 强行用顶层 Mode 分支拼接气密检漏与高压对拖的伪复用方案（应拆分为独立模块）", "source_scripts": ["EV_OBC_400V.xml", "ESS_LiquidPCS_100kW.xml"], "exact_reuse_count": 0, "generalized_reuse_count": 2, "similarity_pct": 25.0, "backbone_ratio_pct": 25.0, "added_branch_args": 4, "same_risk_domain": false, "guardrail_passed": false, "guardrail_notes": ["REJECT 红线1 [主干占比]：检测到顶层 if/else 假复用，严禁强行合并", "REJECT 红线2 [分支参数]：新增分支控制入参 4 个 > 3，存在过度泛化风险", "REJECT 红线3 [安全域隔离]：混入了不同 riskyitem 风险域步骤，禁止跨安全域合并"], "aligned_steps": [{"kind": "COMMON", "step": {"step_sig": "STEP:CmdUDSReadDID", "display_cn": "UDS 读取基础状态字", "cmd_class": "CmdUDSReadDID", "risky_item": false, "params": {}}, "present_in": ["OBC_400V", "ESS_PCS"], "suggested_guard_arg": "", "note": ""}, {"kind": "DIFF_CONFLICT", "step": {"step_sig": "STEP:CmdAirtightCheck", "display_cn": "机械压降气密检漏（非高压）", "cmd_class": "CmdAirtightCheck", "risky_item": false, "params": {}}, "present_in": ["OBC_400V"], "suggested_guard_arg": "Mode==A", "note": "非高压气密分支"}, {"kind": "DIFF_CONFLICT", "step": {"step_sig": "STEP:CmdHipotTest", "display_cn": "交流耐压安规测试（高压）", "cmd_class": "CmdHipotTest", "risky_item": true, "params": {}}, "present_in": ["ESS_PCS"], "suggested_guard_arg": "Mode==B", "note": "跨安全域混入高压安规"}, {"kind": "DIFF_CONFLICT", "step": {"step_sig": "STEP:CmdPCSBackToBack", "display_cn": "百千瓦背靠背对拖运行", "cmd_class": "CmdPCSBackToBack", "risky_item": true, "params": {}}, "present_in": ["ESS_PCS"], "suggested_guard_arg": "Mode==B", "note": "与前序完全不同的大功率加载"}], "input_args": [{"name": "ProductMode", "type": "enum", "default": "A", "samples": "A | B", "desc": "顶层假复用切换开关（触发红线1拦截）"}, {"name": "Enable_Leak", "type": "bool", "default": "true", "samples": "true | false", "desc": "冗余分支开关 2"}, {"name": "Enable_Hipot", "type": "bool", "default": "false", "samples": "true | false", "desc": "冗余分支开关 3"}, {"name": "Enable_B2B", "type": "bool", "default": "false", "samples": "true | false", "desc": "冗余分支开关 4"}], "output_args": [], "saved_steps_total": 0, "default_approved": false}];
+
+function buildDecisionPayload() {
+  const checks = document.querySelectorAll('.cbb-check');
+  const approved = [];
+  const rejected = [];
+  checks.forEach(cb => {
+    const id = cb.dataset.id;
+    const orig = RAW_CANDIDATES.find(x => x.cbb_id === id);
+    const customName = document.querySelector(`.edit-name[data-id="${id}"]`).value.trim();
+    const reviewerNote = document.querySelector(`.edit-note[data-id="${id}"]`).value.trim();
+    const item = {
+      cbb_id: id,
+      final_cbb_name: customName || orig.cbb_name,
+      reviewer_note: reviewerNote || "审核通过，按泛化分支方案生成",
+      source_scripts: orig.source_scripts,
+      input_args: orig.input_args,
+      output_args: orig.output_args,
+      aligned_steps: orig.aligned_steps
+    };
+    if (cb.checked) approved.push(item);
+    else rejected.push({ cbb_id: id, orig_name: orig.cbb_name, reason: reviewerNote || "人工取消勾选跳过" });
+  });
+  return {
+    schema_version: "2.2",
+    exported_at: new Date().toISOString(),
+    approved_count: approved.length,
+    approved_cbbs: approved,
+    skipped_cbbs: rejected
+  };
+}
+
+function updateSummary() {
+  const cnt = document.querySelectorAll('.cbb-check:checked').length;
+  document.getElementById('selectionSummary').innerHTML =
+    `已勾选 <strong>${cnt}</strong> 个候选 CBB 准备移交 Step 4 ATE MCP 生成`;
+}
+
+function downloadDecisionJson() {
+  const payload = buildDecisionPayload();
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'approved_cbbs.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function copyDecisionJson() {
+  const payload = buildDecisionPayload();
+  navigator.clipboard.writeText(JSON.stringify(payload, null, 2)).then(() => {
+    alert('已复制 approved_cbbs.json 到剪贴板（共 ' + payload.approved_count + ' 个已批准 CBB）');
+  });
+}
+</script>
+</body>
+</html>

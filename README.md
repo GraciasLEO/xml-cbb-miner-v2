@@ -1,9 +1,13 @@
-# XML 脚本 CBB 智能挖掘与参数化生成 2.1（控制流 AST 混合架构）
+# XML 脚本 CBB 智能挖掘与参数化生成 2.2（控制流 AST + LCS 模糊聚类 + 交互式 HTML 闭环）
 
-面向复杂嵌套控制流 XML 自动化测试脚本的 **公共基础模块（CBB, Common Building Block）** 智能挖掘与参数化生成参考架构与纯 Python 3.12 标准库原型。
+面向复杂嵌套控制流 XML 自动化测试脚本的 **公共基础模块（CBB, Common Building Block）** 智能挖掘、分支泛化审核与 MCP 自动化交付参考架构及纯 Python 3.12 标准库范例。
 
-- 一键下载完整离线包：[xml-cbb-miner-v2.1-bundle.zip](xml-cbb-miner-v2.1-bundle.zip)
-- 核心原型源码：[code/xml_cbb_miner_v2.py](code/xml_cbb_miner_v2.py)（[代码与样张索引](code/index.md)）
+- 一键下载最新完整离线包：[xml-cbb-miner-v2.2-bundle.zip](xml-cbb-miner-v2.2-bundle.zip)
+- **可直接投喂内部开发模型的升级提示词**：[prompts/internal_llm_upgrade_prompt.md](prompts/internal_llm_upgrade_prompt.md)
+- **V2.2 模糊聚类 + 3 条红线 + 交互式 HTML 完整范例**：[code/xml_cbb_miner_v22_fuzzy_html.py](code/xml_cbb_miner_v22_fuzzy_html.py)
+  - 生成的 Step 3 离线交互审核页（支持绿/黄 Diff 流程、勾选备注与一键导出 JSON）：[code/outputs/step3_cbb_review.html](code/outputs/step3_cbb_review.html)
+  - 生成的 Step 4 MCP + 静态质检交付说明书：[code/outputs/step4_delivery_report.html](code/outputs/step4_delivery_report.html)
+- **V2.1 控制流 AST 挖掘与原生 DOM 回填原型**：[code/xml_cbb_miner_v2.py](code/xml_cbb_miner_v2.py)（[代码与样张索引](code/index.md)）
 - 表格可复制底稿：[assets/01-XML-CBB-2.0方案-表格文字底稿.md](assets/01-XML-CBB-2.0方案-表格文字底稿.md)（[图示资源索引](assets/index.md)）
 
 ## 1. 为什么纯提示词（Skill）直喂原始 XML 方案容易“慢、漏、质量低”
@@ -55,10 +59,14 @@
 ### 2.3 本地运行方式
 
 ```bash
+# 运行 V2.1：验证嵌套控制流 (Sequence/for/retry/if-else) AST 挖掘与原生 DOM 回填
 python code/xml_cbb_miner_v2.py
+
+# 运行 V2.2：验证 LCS 近似家族模糊聚类 + 3 条防过度泛化红线 + Step 3/4 交互式 HTML 范例生成
+python code/xml_cbb_miner_v22_fuzzy_html.py
 ```
 
-无需任何第三方依赖，Python 3.10+ 标准库即可直接复现全部挖掘与 XML 样张生成过程。
+无需任何第三方依赖，Python 3.10+ 标准库即可直接复现。运行完 V2.2 后，直接双击 `code/outputs/step3_cbb_review.html` 即可在浏览器体验绿/黄 Diff 流程图、红线校验徽章与一键导出 `approved_cbbs.json`。
 
 ---
 

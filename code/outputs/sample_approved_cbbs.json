@@ -1,0 +1,355 @@
+{
+  "schema_version": "2.2",
+  "exported_at": "2026-12-23T22:20:00+08:00",
+  "approved_count": 3,
+  "approved_cbbs": [
+    {
+      "cbb_id": "CBB-01",
+      "final_cbb_name": "CBB_HV_Precharge_With_OptionalCoolantCheck",
+      "reviewer_note": "红线校验全部通过，批准调用 ATE MCP 生成",
+      "source_scripts": [
+        "EV_OBC_400V.xml",
+        "EV_OBC_800V.xml",
+        "DC_PSU_750V.xml",
+        "ESS_LiquidPCS_100kW.xml"
+      ],
+      "input_args": [
+        {
+          "name": "TargetBusVolt_V",
+          "type": "float",
+          "default": "400",
+          "samples": "400 | 750 | 800 | 1200",
+          "desc": "直流母线目标预充电压"
+        },
+        {
+          "name": "PrechargeCurrLimit_A",
+          "type": "float",
+          "default": "5",
+          "samples": "5 | 6 | 8 | 10",
+          "desc": "预充限流值"
+        },
+        {
+          "name": "BusReadyMinVolt_V",
+          "type": "float",
+          "default": "390",
+          "samples": "390 | 740 | 785 | 1180",
+          "desc": "if 分支允许切主接触器最低母线阈值"
+        },
+        {
+          "name": "Enable_CoolantFlowCheck",
+          "type": "bool",
+          "default": "false",
+          "samples": "false | true",
+          "desc": "[新增分支开关] 液冷机型开启流量压差检查"
+        }
+      ],
+      "output_args": [
+        {
+          "name": "MeasuredBusVolt_V",
+          "type": "float",
+          "desc": "预充完成后回读母线实测电压（供下游加载步引用）"
+        }
+      ],
+      "aligned_steps": [
+        {
+          "kind": "COMMON",
+          "step": {
+            "step_sig": "STEP:CmdCheckHVIL",
+            "display_cn": "HVIL 高压互锁闭合校验",
+            "cmd_class": "CmdCheckHVIL",
+            "risky_item": true,
+            "params": {}
+          },
+          "present_in": [
+            "OBC_400V",
+            "OBC_800V",
+            "DC_PSU_750V",
+            "ESS_LiquidPCS"
+          ],
+          "suggested_guard_arg": "",
+          "note": ""
+        },
+        {
+          "kind": "DIFF_OPTIONAL",
+          "step": {
+            "step_sig": "STEP:CmdCoolantFlowCheck",
+            "display_cn": "液冷管路流量与压差联锁检查",
+            "cmd_class": "CmdCoolantFlowCheck",
+            "risky_item": true,
+            "params": {}
+          },
+          "present_in": [
+            "ESS_LiquidPCS"
+          ],
+          "suggested_guard_arg": "Enable_CoolantFlowCheck",
+          "note": "仅液冷机型需要：建议用 if (${Enable_CoolantFlowCheck} == true) 包裹，即可将复用面由 3 扩至 4 个场景"
+        },
+        {
+          "kind": "COMMON",
+          "step": {
+            "step_sig": "STEP:CmdRelayMatrixSet[K_PRE_HV=ON]",
+            "display_cn": "闭合直流预充继电器",
+            "cmd_class": "CmdRelayMatrixSet",
+            "risky_item": true,
+            "params": {}
+          },
+          "present_in": [
+            "OBC_400V",
+            "OBC_800V",
+            "DC_PSU_750V",
+            "ESS_LiquidPCS"
+          ],
+          "suggested_guard_arg": "",
+          "note": ""
+        },
+        {
+          "kind": "COMMON",
+          "step": {
+            "step_sig": "STEP:CmdDCSourceOutput[ON]",
+            "display_cn": "设置直流母线限流预充源",
+            "cmd_class": "CmdDCSourceOutput",
+            "risky_item": true,
+            "params": {}
+          },
+          "present_in": [
+            "OBC_400V",
+            "OBC_800V",
+            "DC_PSU_750V",
+            "ESS_LiquidPCS"
+          ],
+          "suggested_guard_arg": "",
+          "note": ""
+        },
+        {
+          "kind": "COMMON",
+          "step": {
+            "step_sig": "STEP:CmdMeasureDCBus",
+            "display_cn": "等待并回读母线稳态电压",
+            "cmd_class": "CmdMeasureDCBus",
+            "risky_item": true,
+            "params": {}
+          },
+          "present_in": [
+            "OBC_400V",
+            "OBC_800V",
+            "DC_PSU_750V",
+            "ESS_LiquidPCS"
+          ],
+          "suggested_guard_arg": "",
+          "note": ""
+        },
+        {
+          "kind": "COMMON",
+          "step": {
+            "step_sig": "IF(BusReady){MainRelayOn|Abort}",
+            "display_cn": "条件判定切主接触器/欠压急停",
+            "cmd_class": "if/else",
+            "risky_item": true,
+            "params": {}
+          },
+          "present_in": [
+            "OBC_400V",
+            "OBC_800V",
+            "DC_PSU_750V",
+            "ESS_LiquidPCS"
+          ],
+          "suggested_guard_arg": "",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "cbb_id": "CBB-02",
+      "final_cbb_name": "CBB_HV_SafeOff_RetryDischarge60V",
+      "reviewer_note": "红线校验全部通过，批准调用 ATE MCP 生成",
+      "source_scripts": [
+        "EV_OBC_400V.xml",
+        "EV_OBC_800V.xml",
+        "ESS_LiquidPCS_100kW.xml",
+        "DC_PSU_750V.xml"
+      ],
+      "input_args": [
+        {
+          "name": "PowerRampDown_ms",
+          "type": "int",
+          "default": "400",
+          "samples": "300 | 400 | 500 | 1000",
+          "desc": "功率斜率卸载时间"
+        },
+        {
+          "name": "DischargeRetryMax",
+          "type": "int",
+          "default": "6",
+          "samples": "5 | 6 | 8 | 10",
+          "desc": "残压轮询最大重试次数"
+        },
+        {
+          "name": "Enable_PostFanCool",
+          "type": "bool",
+          "default": "false",
+          "samples": "false | true",
+          "desc": "[新增分支开关] 测后是否执行强冷吹扫"
+        }
+      ],
+      "output_args": [],
+      "aligned_steps": [
+        {
+          "kind": "COMMON",
+          "step": {
+            "step_sig": "STEP:CmdPowerSafeOff",
+            "display_cn": "交直流源载斜率卸载断源",
+            "cmd_class": "CmdPowerSafeOff",
+            "risky_item": true,
+            "params": {}
+          },
+          "present_in": [
+            "OBC_400V",
+            "OBC_800V",
+            "ESS_LiquidPCS",
+            "DC_PSU_750V"
+          ],
+          "suggested_guard_arg": "",
+          "note": ""
+        },
+        {
+          "kind": "COMMON",
+          "step": {
+            "step_sig": "STEP:CmdRelayMatrixSet[K_DISCHARGE=ON]",
+            "display_cn": "闭合母线主动泄放回路",
+            "cmd_class": "CmdRelayMatrixSet",
+            "risky_item": true,
+            "params": {}
+          },
+          "present_in": [
+            "OBC_400V",
+            "OBC_800V",
+            "ESS_LiquidPCS",
+            "DC_PSU_750V"
+          ],
+          "suggested_guard_arg": "",
+          "note": ""
+        },
+        {
+          "kind": "COMMON",
+          "step": {
+            "step_sig": "RETRY{CmdMeasureDCBus(<60V)}",
+            "display_cn": "retry 轮询确认残压低于 60V 安全红线",
+            "cmd_class": "retry",
+            "risky_item": true,
+            "params": {}
+          },
+          "present_in": [
+            "OBC_400V",
+            "OBC_800V",
+            "ESS_LiquidPCS",
+            "DC_PSU_750V"
+          ],
+          "suggested_guard_arg": "",
+          "note": ""
+        },
+        {
+          "kind": "DIFF_OPTIONAL",
+          "step": {
+            "step_sig": "STEP:CmdFanPostCool",
+            "display_cn": "测后辅助风机延时强冷吹扫",
+            "cmd_class": "CmdFanPostCool",
+            "risky_item": true,
+            "params": {}
+          },
+          "present_in": [
+            "DC_PSU_750V"
+          ],
+          "suggested_guard_arg": "Enable_PostFanCool",
+          "note": "仅高热密风冷电源需要：外加布尔开关参数即可 4 线统一共用"
+        }
+      ]
+    },
+    {
+      "cbb_id": "CBB-03",
+      "final_cbb_name": "CBB_DFT_ForLoop_PinPullUp_Check",
+      "reviewer_note": "红线校验全部通过，批准调用 ATE MCP 生成",
+      "source_scripts": [
+        "EV_OBC_400V.xml",
+        "EV_OBC_800V.xml",
+        "DC_PSU_750V.xml"
+      ],
+      "input_args": [
+        {
+          "name": "TotalPinCount",
+          "type": "int",
+          "default": "16",
+          "samples": "8 | 16 | 24",
+          "desc": "for 循环待扫描端子总数（局部循环变量自动隔离）"
+        },
+        {
+          "name": "PullUpMinVolt_V",
+          "type": "float",
+          "default": "4.75",
+          "samples": "4.70 | 4.75 | 4.80",
+          "desc": "上拉有效最低电平阈值"
+        }
+      ],
+      "output_args": [],
+      "aligned_steps": [
+        {
+          "kind": "COMMON",
+          "step": {
+            "step_sig": "FOR(pin_idx){CmdRelayPullSwitch[PULL_UP]}",
+            "display_cn": "for 循环切入继电器上拉电阻",
+            "cmd_class": "for/testStep",
+            "risky_item": false,
+            "params": {}
+          },
+          "present_in": [
+            "OBC_400V",
+            "OBC_800V",
+            "DC_PSU_750V"
+          ],
+          "suggested_guard_arg": "",
+          "note": ""
+        },
+        {
+          "kind": "COMMON",
+          "step": {
+            "step_sig": "FOR(pin_idx){CmdUDSReadPinVolt}",
+            "display_cn": "UDS 回读当前通道 ADC 采样电平",
+            "cmd_class": "for/testStep",
+            "risky_item": false,
+            "params": {}
+          },
+          "present_in": [
+            "OBC_400V",
+            "OBC_800V",
+            "DC_PSU_750V"
+          ],
+          "suggested_guard_arg": "",
+          "note": ""
+        },
+        {
+          "kind": "COMMON",
+          "step": {
+            "step_sig": "FOR(pin_idx){IF(Volt<Min){CmdSetFailCode}}",
+            "display_cn": "if 判定欠压并记录开路/对地短路不良",
+            "cmd_class": "for/if",
+            "risky_item": false,
+            "params": {}
+          },
+          "present_in": [
+            "OBC_400V",
+            "OBC_800V",
+            "DC_PSU_750V"
+          ],
+          "suggested_guard_arg": "",
+          "note": ""
+        }
+      ]
+    }
+  ],
+  "skipped_cbbs": [
+    {
+      "cbb_id": "CBB-04",
+      "orig_name": "CBB_REJECTED_MixedSafetyAndPower_Demo",
+      "reason": "触发防过度泛化红线自动跳过"
+    }
+  ]
+}
