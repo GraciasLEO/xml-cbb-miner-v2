@@ -1,0 +1,104 @@
+[
+  {
+    "cbb_id": "CBB-01",
+    "cbb_name": "CBB_HV_Precharge_With_OptionalCoolantCheck",
+    "grade": "S",
+    "total_100": 98,
+    "deterministic_70": 68,
+    "llm_semantic_30": 30,
+    "benchmark_quality_55": 53,
+    "default_approved": true,
+    "breakdown": {
+      "D1_reuse_30": 30,
+      "D2_granularity_15": 15,
+      "D3_interface_15": 13,
+      "D4_robustness_10": 10,
+      "D5_llm_30": 30
+    },
+    "weakness_hints": []
+  },
+  {
+    "cbb_id": "CBB-02",
+    "cbb_name": "CBB_HV_SafeOff_RetryDischarge60V",
+    "grade": "A",
+    "total_100": 85,
+    "deterministic_70": 59,
+    "llm_semantic_30": 26,
+    "benchmark_quality_55": 47,
+    "default_approved": true,
+    "breakdown": {
+      "D1_reuse_30": 23,
+      "D2_granularity_15": 15,
+      "D3_interface_15": 11,
+      "D4_robustness_10": 10,
+      "D5_llm_30": 26
+    },
+    "weakness_hints": []
+  },
+  {
+    "cbb_id": "CBB-03",
+    "cbb_name": "CBB_OBC_MultiPoint_EffAndHarmonic_Heavy",
+    "grade": "B",
+    "total_100": 66,
+    "deterministic_70": 46,
+    "llm_semantic_30": 20,
+    "benchmark_quality_55": 33,
+    "default_approved": false,
+    "breakdown": {
+      "D1_reuse_30": 22,
+      "D2_granularity_15": 11,
+      "D3_interface_15": 10,
+      "D4_robustness_10": 3,
+      "D5_llm_30": 20
+    },
+    "weakness_hints": [
+      "粒度偏重（19 步），建议按子功能拆分为 2 个独立 CBB",
+      "入参偏多（9 个），建议合并默认值或收紧泛化范围",
+      "缺少 retry 容错或异常安全判定分支，建议补充防护",
+      "步骤名或入参含硬编码字样/缺物理单位后缀，建议清洗命名"
+    ]
+  },
+  {
+    "cbb_id": "CBB-04",
+    "cbb_name": "CBB_SingleScript_TinyDelayRead",
+    "grade": "C",
+    "total_100": 44,
+    "deterministic_70": 32,
+    "llm_semantic_30": 12,
+    "benchmark_quality_55": 30,
+    "default_approved": false,
+    "breakdown": {
+      "D1_reuse_30": 11,
+      "D2_granularity_15": 3,
+      "D3_interface_15": 15,
+      "D4_robustness_10": 3,
+      "D5_llm_30": 12
+    },
+    "weakness_hints": [
+      "步数过短，需确认是否比原生底层命令有额外封装价值",
+      "缺少 retry 容错或异常安全判定分支，建议补充防护",
+      "步骤名或入参含硬编码字样/缺物理单位后缀，建议清洗命名"
+    ]
+  },
+  {
+    "cbb_id": "CBB-05",
+    "cbb_name": "CBB_REJECTED_MixedSafetyAndPower",
+    "grade": "REJECT",
+    "total_100": 0,
+    "deterministic_70": 0,
+    "llm_semantic_30": 0,
+    "benchmark_quality_55": 0,
+    "default_approved": false,
+    "breakdown": {
+      "D1_reuse_30": 0,
+      "D2_granularity_15": 0,
+      "D3_interface_15": 0,
+      "D4_robustness_10": 0,
+      "D5_llm_30": 0
+    },
+    "weakness_hints": [
+      "门禁3失败：跨 riskyitem 安全域硬拼或割裂成对安全操作",
+      "门禁4失败：主干占比 25.0% < 70% 或存在顶层 if/else 假复用"
+    ]
+  }
+]
